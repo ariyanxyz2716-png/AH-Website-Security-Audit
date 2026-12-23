@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Website Security Audit Report — {{CLIENT_NAME}}</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <p class="brand">AH WEBSITE SECURITY AUDIT</p>
+  <h1>Website Security<br>Audit Report</h1>
+  <p class="subtitle">Authorised website &amp; API security assessment — with evidence, not guesses.</p>
+  <table class="cover-meta">
+    <tr><th>Client</th><td>{{CLIENT_NAME}}</td></tr>
+    <tr><th>Target(s)</th><td>{{TARGET_URL}}</td></tr>
+    <tr><th>Scope reference</th><td>{{SCOPE_REFERENCE}}</td></tr>
+    <tr><th>Audit date</th><td>{{AUDIT_DATE}}</td></tr>
+    <tr><th>Report ID</th><td>{{REPORT_ID}}</td></tr>
+    <tr><th>Prepared by</th><td>{{AUDITOR_NAME}}</td></tr>
+  </table>
+  <p class="disclaimer-box"><strong>Important:</strong> This is a vulnerability assessment, not a certified penetration test and not a compliance audit. It does not guarantee that the target is secure. Findings are limited to the agreed scope and test window. Scanner alerts are labelled <strong>Unverified</strong> until checked against evidence — unverified alerts are never presented as confirmed vulnerabilities.</p>
+</section>
+
+<!-- EXECUTIVE SUMMARY -->
+<section>
+  <h2>1. Executive summary</h2>
+  <p>{{EXECUTIVE_SUMMARY}}</p>
+  <table class="summary-counts">
+    <tr><th>Severity</th><th>Verified</th><th>Unverified</th><th>False positive</th></tr>
+    <tr><td><span class="sev critical">Critical</span></td><td>{{COUNT_CRITICAL_VERIFIED}}</td><td>{{COUNT_CRITICAL_UNVERIFIED}}</td><td>{{COUNT_CRITICAL_FP}}</td></tr>
+    <tr><td><span class="sev high">High</span></td><td>{{COUNT_HIGH_VERIFIED}}</td><td>{{COUNT_HIGH_UNVERIFIED}}</td><td>{{COUNT_HIGH_FP}}</td></tr>
+    <tr><td><span class="sev medium">Medium</span></td><td>{{COUNT_MEDIUM_VERIFIED}}</td><td>{{COUNT_MEDIUM_UNVERIFIED}}</td><td>{{COUNT_MEDIUM_FP}}</td></tr>
+    <tr><td><span class="sev low">Low</span></td><td>{{COUNT_LOW_VERIFIED}}</td><td>{{COUNT_LOW_UNVERIFIED}}</td><td>{{COUNT_LOW_FP}}</td></tr>
+    <tr><td><span class="sev info">Informational</span></td><td>{{COUNT_INFO_VERIFIED}}</td><td>{{COUNT_INFO_UNVERIFIED}}</td><td>{{COUNT_INFO_FP}}</td></tr>
+  </table>
+  <p class="note">Counts are filled in by the auditor after manual verification. A finding moves from Unverified to Verified only when the evidence in Section 4 supports it. If no verified finding exists at a severity, the count is 0 — it is never left blank or inflated.</p>
+  <h3>Top priorities for the client</h3>
+  <ol>
+    <li>{{PRIORITY_1}}</li>
+    <li>{{PRIORITY_2}}</li>
+    <li>{{PRIORITY_3}}</li>
+  </ol>
+</section>
+
+<!-- SCOPE -->
+<section>
+  <h2>2. Scope</h2>
+  <h3>2.1 In scope</h3>
+  <p>{{SCOPE_IN}}</p>
+  <h3>2.2 Out of scope</h3>
+  <p>{{SCOPE_OUT}}</p>
+  <h3>2.3 Test window and environment</h3>
+  <p>{{TEST_WINDOW}}</p>
+  <h3>2.4 Authorisation</h3>
+  <p>Testing was performed under a signed Scope / Authorization Letter, referenced as {{SCOPE_REFERENCE}}. The signed letter is held privately and is not attached to this report. No testing was performed outside the scope, window, or methods listed in that letter.</p>
+</section>
+
+<!-- METHODOLOGY -->
+<section>
+  <h2>3. Methodology</h2>
+  <p>Testing followed the OWASP Top 10 (Web) and, for APIs, the OWASP API Security Top 10 (2023). Automated tools were used to <em>find candidates</em>; a human verified each candidate against evidence before it was reported.</p>
+  <table>
+    <tr><th>Tool / method</th><th>What it did</th><th>Licence</th></tr>
+    <tr><td>testssl.sh</td><td>TLS/SSL configuration: protocols, ciphers, certificate chain, known TLS attacks</td><td>GPL-2.0</td></tr>
+    <tr><td>Security-headers check</td><td>HTTPS HEAD request reading Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy (concept adapted from the AH Cyber Toolkit “Website Check”)</td><td>Own code</td></tr>
+    <tr><td>Mozilla Observatory</td><td>Second opinion on headers / configuration (fail-soft; not the sole evidence)</td><td>Free public API</td></tr>
+    <tr><td>OWASP ZAP — baseline (passive)</td><td>Spider + passive scan: headers, cookie flags, information leaks, missing controls</td><td>Apache-2.0</td></tr>
+    <tr><td>Nuclei (safe templates only)</td><td>Known misconfigurations, exposed panels, known CVEs covered by the selected templates</td><td>MIT</td></tr>
+    <tr><td>Manual testing</td><td>OWASP Top 10 / API Top 10 manual checks with benign proof-of-concept requests only; BOLA / authentication logic tested with client-provided test accounts where applicable</td><td>—</td></tr>
+  </table>
+  <h3>3.1 Triage — adapted from Claude-BugHunter</h3>
+  <p>The triage discipline is adapted from Claude-BugHunter (Sachin Sharma), content under CC BY 4.0 — see the project NOTICE. BugHunter is a methodology bundle, not a scanner: it does not verify findings by itself. Each candidate passed a 7-question gate (in scope? reproducible? real impact? evidence recorded? not a duplicate? not out of scope by design? severity justified?) — see <em>checklists/manual-verification-checklist.md</em>. Candidates failing the gate were recorded as False Positive or Unverified, not as confirmed findings.</p>
+  <h3>3.2 What was NOT done</h3>
+  <ul>
+    <li>No destructive testing, no denial-of-service testing, no production exploitation.</li>
+    <li>No data extraction or downloading of production / user data or credentials.</li>
+    <li>No testing of systems outside the agreed scope.</li>
+    <li>No social engineering, phishing, or physical testing.</li>
+    <li>No AI-generated inference presented as a confirmed vulnerability. Optional AI-assisted summarising of redacted findings, if used, is a drafting aid only and is always human-verified; it was not part of the standard audit unless separately approved and funded by the client.</li>
+  </ul>
+  <h3>3.3 Severity — CVSS</h3>
+  <p>Each verified finding is scored with CVSS v3.1 (vector and base score, per FIRST.org). See <em>checklists/cvss-scoring.md</em> for the tables used. Severity bands: None 0.0, Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0.</p>
+</section>
+
+<!-- FINDINGS -->
+<section>
+  <h2>4. Findings</h2>
+  <p class="note">Status meanings: <strong>Verified</strong> — reproduced with evidence listed below. <strong>Unverified</strong> — a scanner alert that could not be confirmed; do not treat it as a vulnerability. <strong>False Positive</strong> — checked and shown not to be a vulnerability, with the reason recorded. Findings are ordered by severity, then by CVSS score.</p>
+
+  <!-- FINDINGS_START -->
+  <!-- One block like the example below per finding. Delete the example
+       block and duplicate it for each real finding. Do NOT leave the
+       example in a delivered report. -->
+  <article class="finding">
+    <h3>F-01 — [EXAMPLE — DELETE BEFORE DELIVERY] Missing Content-Security-Policy header</h3>
+    <table class="finding-meta">
+      <tr><th>Severity</th><td><span class="sev medium">Medium</span></td><th>CVSS v3.1</th><td>5.3 — CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N <em>(example vector — replace with the real one)</em></td></tr>
+      <tr><th>Status</th><td><span class="status unverified">Unverified</span></td><th>OWASP</th><td>A05:2021 — Security Misconfiguration</td></tr>
+      <tr><th>Location</th><td colspan="3">{{TARGET_URL}} — response headers of the home page</td></tr>
+    </table>
+    <h4>Description</h4>
+    <p>[Describe what was observed, in plain language.]</p>
+    <h4>Evidence</h4>
+    <p>[Exact evidence: request made, response received, header value or its absence, date/time, tool and output file. Redact any credentials, tokens, or personal data.]</p>
+    <h4>Impact</h4>
+    <p>[What an attacker could realistically do with this, in this application — not in theory.]</p>
+    <h4>Remediation</h4>
+    <p>[Concrete fix: header value to set, where to set it, how to verify the fix.]</p>
+  </article>
+  <!-- FINDINGS_END -->
+
+  <p class="note">If there are no verified findings, state that explicitly here: “No verified findings were identified within the agreed scope and test window.” Do not pad the report with unverified alerts to make it look longer.</p>
+</section>
+
+<!-- REMEDIATION SUMMARY -->
+<section>
+  <h2>5. Remediation summary</h2>
+  <table>
+    <tr><th>Priority</th><th>Finding</th><th>Fix (short)</th><th>Verify by</th></tr>
+    <tr><td>1</td><td>{{REMEDIATION_1_FINDING}}</td><td>{{REMEDIATION_1_FIX}}</td><td>{{REMEDIATION_1_VERIFY}}</td></tr>
+    <tr><td>2</td><td>{{REMEDIATION_2_FINDING}}</td><td>{{REMEDIATION_2_FIX}}</td><td>{{REMEDIATION_2_VERIFY}}</td></tr>
+    <tr><td>3</td><td>{{REMEDIATION_3_FINDING}}</td><td>{{REMEDIATION_3_FIX}}</td><td>{{REMEDIATION_3_VERIFY}}</td></tr>
+  </table>
+</section>
+
+<!-- APPENDIX -->
+<section>
+  <h2>Appendix A — Tools and versions</h2>
+  <p>{{TOOL_VERSIONS}}</p>
+  <h2>Appendix B — Raw output</h2>
+  <p>Raw scanner output (testssl.sh JSON, headers JSON, ZAP report, Nuclei JSONL) is held privately with the engagement record and is not attached to this report. It is available to the client on request.</p>
+  <h2>Appendix C — Limitations</h2>
+  <ul>
+    <li>This assessment covers only the scope and test window in Section 2. Systems, code, or data outside that scope were not tested.</li>
+    <li>Automated tools cannot find business-logic flaws reliably; manual testing covers only the areas listed in Section 3.</li>
+    <li>A clean result does not prove a system is secure — it proves that the tested checks did not find a verified issue in that window.</li>
+  </ul>
+  <p class="footer-note">AH Website Security Audit — vulnerability assessment, not a certified penetration test. Methodology informed by OWASP and by Claude-BugHunter (Sachin Sharma, CC BY 4.0). Report ID {{REPORT_ID}} — {{AUDIT_DATE}}.</p>
+</section>
+
+</body>
+</html>
