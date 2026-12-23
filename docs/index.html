@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AH Website Security Audit — Authorised Website &amp; API Security Audits</title>
+<meta name="description" content="AH Website Security Audit provides authorised website and API security audits for clients in the USA, UK and Canada. Written authorisation and a defined scope are required before any testing. Vulnerability assessment, not a certified pentest.">
+<style>
+  :root { --bg:#0a0f0d; --panel:#121b16; --green:#9df2ae; --muted:#9baaa0; --text:#eaf3ec; --line:#24332a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header, main, footer { max-width:860px; margin:0 auto; padding:0 20px; }
+  header { padding:36px 20px 12px; }
+  h1 { font-size:1.9rem; line-height:1.25; margin:0 0 8px; }
+  h2 { font-size:1.3rem; margin:36px 0 8px; color:var(--green); }
+  h3 { font-size:1.05rem; margin:20px 0 4px; }
+  p, li { font-size:1rem; }
+  .tag { color:var(--green); letter-spacing:.14em; font-size:.78rem; font-weight:700; text-transform:uppercase; }
+  .lead { color:var(--muted); font-size:1.08rem; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin:14px 0; }
+  .card p { margin:6px 0; }
+  .bn { color:var(--muted); font-size:.95rem; }
+  .warn { border-left:4px solid var(--green); padding:12px 16px; background:var(--panel); border-radius:0 8px 8px 0; margin:18px 0; }
+  .btn { display:inline-block; background:var(--green); color:#08100b; font-weight:700; text-decoration:none; padding:12px 20px; border-radius:10px; margin-top:10px; }
+  .btn-secondary { background:transparent; color:var(--green); border:1px solid var(--green); }
+  a { color:var(--green); }
+  footer { color:var(--muted); font-size:.88rem; padding:28px 20px 44px; border-top:1px solid var(--line); margin-top:40px; }
+  nav { font-size:.92rem; color:var(--muted); }
+  nav a { margin-right:14px; }
+  @media (max-width:560px){ h1{font-size:1.55rem;} header{padding-top:26px;} }
+</style>
+</head>
+<body>
+<header>
+  <p class="tag">AH Website Security Audit</p>
+  <h1>Authorised website &amp; API security audits — with evidence, not guesses.</h1>
+  <p class="lead">We test only websites and APIs we have written permission to test, within a clearly defined scope. Every finding is verified against evidence before it is reported. Clients in the USA, UK and Canada.</p>
+  <p class="bn">অনুমোদিত ওয়েবসাইট ও API সিকিউরিটি অডিট — লিখিত অনুমতি ও নির্দিষ্ট স্কোপ ছাড়া কোনো পরীক্ষা করা হয় না। প্রতিটি ফলাফল প্রমাণসহ যাচাই করে রিপোর্ট দেওয়া হয়।</p>
+  <nav>
+    <a href="#services">Services</a>
+    <a href="#process">Process</a>
+    <a href="#authorisation">Authorisation</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn" href="#contact">Request an audit</a>
+</header>
+
+<main>
+  <section id="services">
+    <h2>Services</h2>
+
+    <div class="card">
+      <h3>Basic Website Audit</h3>
+      <p>TLS/SSL configuration, security headers, passive automated scanning, and known-misconfiguration checks — followed by manual verification of every finding and a PDF report with CVSS scores and remediation guidance.</p>
+    </div>
+
+    <div class="card">
+      <h3>Advanced Website Audit</h3>
+      <p>Everything in Basic, plus authorised active testing (staging environment where possible), manual OWASP Top 10 testing, and a fuller remediation guide.</p>
+    </div>
+
+    <div class="card">
+      <h3>API Security Audit</h3>
+      <p>API scanning from your OpenAPI / GraphQL definition, OWASP API Security Top 10 review, and manual testing of authorisation and authentication logic using test accounts you provide.</p>
+    </div>
+
+    <div class="card">
+      <h3>Monthly Security Monitoring</h3>
+      <p>A scheduled re-scan of your in-scope assets and a fresh PDF report each month. This is <strong>not real-time monitoring</strong>: there is no live alerting and no uptime SLA.</p>
+    </div>
+  </section>
+
+  <section id="process">
+    <h2>How an audit works</h2>
+    <ol>
+      <li><strong>Intake.</strong> You tell us what to test — URLs, APIs, and what is out of scope.</li>
+      <li><strong>Written authorisation.</strong> You sign a scope and authorisation letter. No testing starts before this is on file.</li>
+      <li><strong>Testing.</strong> Free and open-source tools (OWASP ZAP, Nuclei, testssl.sh) plus manual testing, within the agreed scope and test window.</li>
+      <li><strong>Verification.</strong> Every scanner alert is checked against evidence. Unverified alerts are never reported as confirmed vulnerabilities. False positives are recorded as false positives.</li>
+      <li><strong>Report.</strong> You receive a PDF report: executive summary, verified findings with CVSS scores and evidence, remediation steps, and an appendix of what was tested.</li>
+    </ol>
+  </section>
+
+  <section id="authorisation">
+    <h2>Authorisation is required</h2>
+    <div class="warn">
+      <p><strong>We do not test any website or API without written authorisation from its owner and a defined scope.</strong> No destructive testing. No data extraction. No production exploitation. Active testing is done against staging or a disposable copy unless your written scope explicitly allows production.</p>
+    </div>
+    <p>If you do not own the website, or cannot provide written authorisation from the owner, we cannot test it.</p>
+  </section>
+
+  <section id="pricing">
+    <h2>Pricing</h2>
+    <p>Contact for a quote. Pricing depends on the size of the scope, the number of targets, and how much manual testing is needed — we do not publish fixed prices, and we do not add hidden charges for optional extras.</p>
+    <p>Optional AI-assisted analysis of redacted findings is available only as a separately approved, client-funded add-on. It is never part of the standard audit, and no client credentials, tokens, personal data, or raw exploit data are ever sent to a third-party AI service.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>To request an audit, contact us through GitHub:</p>
+    <p><a class="btn" href="https://github.com/ariyanxyz2716-png">GitHub — ariyanxyz2716-png</a></p>
+    <p class="bn">এই পেজে কোনো লগইন ফর্ম নেই, এবং পাসওয়ার্ড, কার্ড নম্বর বা ক্লায়েন্টের কোনো তথ্য এখানে সংগ্রহ করা হয় না।</p>
+    <p>This page collects no login, no passwords, no card numbers, and no client data. It is a marketing page only — there is no client dashboard or client login here.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Disclaimer:</strong> AH Website Security Audit provides vulnerability assessments, not certified penetration tests. A report does not guarantee that a website or API is secure, and it is not a compliance audit. Findings are based on the agreed scope and test window only.</p>
+  <p>Methodology informed by the OWASP Top 10 and OWASP API Security Top 10, and by Claude-BugHunter (Sachin Sharma, CC BY 4.0) — see the project NOTICE. Tools used include OWASP ZAP, Nuclei and testssl.sh.</p>
+  <p>© 2026 AH Website Security Audit. All rights reserved.</p>
+</footer>
+</body>
+</html>
