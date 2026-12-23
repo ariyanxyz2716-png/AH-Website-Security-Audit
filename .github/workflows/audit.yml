@@ -1,0 +1,185 @@
+# AH Website Security Audit — manual-dispatch workflow (Phase 1)
+#
+# MANUAL DISPATCH ONLY. This workflow never runs on push, pull_request,
+# or a schedule in Phase 1. A human triggers it from the GitHub mobile
+# app / web UI after a signed Scope / Authorization Letter is on file
+# in PRIVATE storage.
+#
+# HARD GUARD: the run fails immediately unless
+#   authorization_confirmed == true  AND  scope_reference is non-empty.
+# That is a mechanical backstop only — the human rule stands above it:
+# do not trigger a run you have not verified.
+#
+# No secrets are required for the core path. ApiSmart is NOT used here.
+# ZAP is configured with allow_issue_writing: false so findings can
+# never leak as a public GitHub Issue.
+
+name: Website Security Audit
+
+"on":
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Target URL in scope (must start with https://, e.g. https://example.com)"
+        required: true
+        type: string
+      authorization_confirmed:
+        description: "I confirm a signed Scope/Authorization Letter is on file for this target and scope_reference below identifies it"
+        required: true
+        type: boolean
+        default: false
+      scope_reference:
+        description: "Scope reference, e.g. client name + signed letter date (stored privately; do NOT paste client secrets here)"
+        required: true
+        type: string
+      nuclei_templates:
+        description: "Nuclei template filter — safe templates only (default: safe, non-intrusive)"
+        required: false
+        type: string
+        default: "http/misconfiguration,http/exposed-panels,ssl"
+      run_zap:
+        description: "Run ZAP baseline (passive) scan"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Authorised audit — ${{ inputs.target_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      # --- 0. Authorization guard: fail fast, before any network probe ---
+      - name: Authorization guard
+        run: |
+          if [ "${{ inputs.authorization_confirmed }}" != "true" ]; then
+            echo "::error::Authorization NOT confirmed. A signed Scope/Authorization Letter must be on file before any scan. Aborting."
+            exit 1
+          fi
+          if [ -z "${{ inputs.scope_reference }}" ]; then
+            echo "::error::scope_reference is empty. Identify the signed authorization (client + letter date) before scanning. Aborting."
+            exit 1
+          fi
+          case "${{ inputs.target_url }}" in
+            https://*) ;;
+            *) echo "::error::target_url must start with https:// — Aborting."; exit 1 ;;
+          esac
+          # Refuse obviously out-of-scope local targets.
+          case "${{ inputs.target_url }}" in
+            *localhost*|*127.0.0.1*|*192.168.*|*10.*|*172.16.*|*172.17.*|*172.18.*|*172.19.*|*172.2*|*172.30.*|*172.31.*)
+              echo "::error::Local / private targets are not valid audit targets in this workflow. Aborting."; exit 1 ;;
+          esac
+          echo "Authorization confirmed. Scope reference: ${{ inputs.scope_reference }}"
+          echo "Target: ${{ inputs.target_url }}"
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare output directory
+        run: mkdir -p scan-output report-output
+
+      # --- 1. TLS/SSL — testssl.sh (GHCR image, JSON output) ---
+      - name: TLS/SSL check (testssl.sh)
+        continue-on-error: true
+        run: |
+          HOST="$(echo "${{ inputs.target_url }}" | sed -e 's#https://##' -e 's#/.*##' -e 's#:.*##')"
+          echo "Checking TLS for host: $HOST"
+          docker run --rm -v "$PWD/scan-output:/out" \
+            ghcr.io/testssl/testssl.sh:3.2 \
+            --jsonfile /out/testssl.json --quiet "$HOST" || true
+          ls -l scan-output/ || true
+
+      # --- 2. Security headers — adapted from AH Cyber Toolkit "Website Check" ---
+      # Reads the same six headers the Toolkit reads over an HTTPS HEAD
+      # request; a missing header is recorded, never treated as proof of
+      # exploitability by itself.
+      - name: Security headers check
+        continue-on-error: true
+        run: |
+          python3 scripts/headers-check.py \
+            --url "${{ inputs.target_url }}" \
+            --out scan-output/headers.json || true
+          cat scan-output/headers.json || true
+
+      # --- 3. Mozilla Observatory — second opinion only, fail-soft ---
+      - name: Mozilla Observatory (second opinion, fail-soft)
+        continue-on-error: true
+        run: |
+          HOST="$(echo "${{ inputs.target_url }}" | sed -e 's#https://##' -e 's#/.*##')"
+          curl -fsSL --max-time 60 \
+            "https://observatory.mozilla.org/api/v1/analyze?host=${HOST}" \
+            -o scan-output/observatory.json || echo "Observatory unavailable — continuing without it."
+          cat scan-output/observatory.json 2>/dev/null | head -c 2000 || true
+
+      # --- 4. ZAP baseline (passive) — issue writing DISABLED ---
+      - name: ZAP baseline scan (passive)
+        if: inputs.run_zap == true
+        continue-on-error: true
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ inputs.target_url }}
+          allow_issue_writing: false
+          fail_action: false
+
+      - name: Collect ZAP report
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p scan-output
+          for f in report_html.html report_json.json report_md.md; do
+            [ -f "$f" ] && mv "$f" "scan-output/zap-$f" || true
+          done
+          ls -l scan-output/ || true
+
+      # --- 5. Nuclei — safe templates only, pinned version ---
+      # Pinned image: projectdiscovery/nuclei:3.4.0
+      # Verify the tag still exists before the first real run; if the
+      # tag has moved, pin the newer verified tag and update this file.
+      # Only the template filter from the dispatch input is used — never
+      # intrusive / intrusive-by-default template sets.
+      - name: Nuclei scan (safe templates only)
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD/scan-output:/out" \
+            projectdiscovery/nuclei:3.4.0 \
+            -u "${{ inputs.target_url }}" \
+            -tags "${{ inputs.nuclei_templates }}" \
+            -severity low,medium,high,critical \
+            -jsonl -o /out/nuclei.jsonl \
+            -rate-limit 10 || true
+          ls -l scan-output/ || true
+
+      # --- 6. PDF report — WeasyPrint from the HTML template ---
+      - name: Generate PDF report (WeasyPrint)
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet "weasyprint==66.0"
+          python3 report/generate-report.py \
+            --template report/report-template.html \
+            --css report/report.css \
+            --target "${{ inputs.target_url }}" \
+            --scope "${{ inputs.scope_reference }}" \
+            --scan-dir scan-output \
+            --out report-output/audit-report.html
+          python3 -m weasyprint report-output/audit-report.html report-output/audit-report.pdf || \
+            echo "::warning::WeasyPrint PDF generation failed — the HTML report is still available as an artifact."
+          ls -l report-output/ || true
+
+      # --- 7. Artifacts — 30 days, then deleted by GitHub ---
+      # These artifacts contain scan output for an authorised target.
+      # They are visible to anyone with access to this repo's Actions —
+      # so this workflow must only ever run in a repo whose access is
+      # controlled, and raw output must be moved to private storage and
+      # the artifacts deleted after delivery. Never re-publish them.
+      - name: Upload scan output + report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ github.run_number }}
+          path: |
+            scan-output/
+            report-output/
+          retention-days: 30
