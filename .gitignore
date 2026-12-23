@@ -1,0 +1,48 @@
+# AH Website Security Audit — .gitignore
+# Anything that names a client, a target, a finding, or a credential
+# must NEVER be committed to the public repo.
+
+# --- Client data (private storage only) ---
+clients/
+client-data/
+authorizations/
+signed-scopes/
+intake-responses/
+
+# --- Scan output and reports ---
+raw-scans/
+reports/
+output/
+artifacts/
+*.pdf
+*.json
+!package.json
+!tsconfig.json
+zap-report.*
+nuclei-output.*
+testssl-output.*
+
+# --- Secrets and credentials ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+*api-key*
+*apikey*
+*token*.txt
+
+# --- Python / WeasyPrint ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
